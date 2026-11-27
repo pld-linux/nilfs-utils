@@ -1,18 +1,20 @@
 Summary:	Tools for the NILFS filesystem
 Summary(pl.UTF-8):	Narzędzia do systemu plików NILFS
 Name:		nilfs-utils
-Version:	2.2.0
-Release:	2
+Version:	2.3.1
+Release:	1
 License:	GPL v2+
 Group:		Applications/System
-Source0:	http://www.nilfs.org/download/%{name}-%{version}.tar.bz2
-# Source0-md5:	57480da0c9e6c35100e157b6cc87b6f8
-URL:		http://www.nilfs.org/
+Source0:	https://nilfs.sourceforge.io/download/%{name}-%{version}.tar.bz2
+# Source0-md5:	96a654d8839155c1a6a767c68025e7b1
+URL:		https://nilfs.sourceforge.io/
 BuildRequires:	autoconf >= 2.60
 BuildRequires:	automake
-BuildRequires:	libtool
+BuildRequires:	libblkid-devel
 BuildRequires:	libmount-devel
+BuildRequires:	libtool >= 2:2.4
 BuildRequires:	libuuid-devel
+BuildRequires:	pkgconfig
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -66,7 +68,10 @@ Statyczna biblioteka NILFS.
 %{__autoheader}
 %{__automake}
 %configure \
-	--enable-libmount
+	--enable-static \
+	--with-blkid \
+	--with-libmount \
+	--without-selinux
 %{__make}
 
 %install
@@ -87,23 +92,21 @@ rm -rf $RPM_BUILD_ROOT
 %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/nilfs_cleanerd.conf
 %attr(755,root,root) /sbin/mkfs.nilfs2
 %attr(755,root,root) /sbin/mount.nilfs2
-%attr(755,root,root) /sbin/nilfs-clean
-%attr(755,root,root) /sbin/nilfs-resize
-%attr(755,root,root) /sbin/nilfs-tune
 %attr(755,root,root) /sbin/nilfs_cleanerd
 %attr(755,root,root) /sbin/umount.nilfs2
+%attr(755,root,root) %{_sbindir}/nilfs-clean
+%attr(755,root,root) %{_sbindir}/nilfs-resize
+%attr(755,root,root) %{_sbindir}/nilfs-tune
 %attr(755,root,root) %{_bindir}/chcp
 %attr(755,root,root) %{_bindir}/dumpseg
 %attr(755,root,root) %{_bindir}/lscp
 %attr(755,root,root) %{_bindir}/lssu
 %attr(755,root,root) %{_bindir}/mkcp
 %attr(755,root,root) %{_bindir}/rmcp
-%attr(755,root,root) %{_libdir}/libnilfs.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libnilfs.so.0
-%attr(755,root,root) %{_libdir}/libnilfscleaner.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libnilfscleaner.so.0
-%attr(755,root,root) %{_libdir}/libnilfsgc.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libnilfsgc.so.0
+%{_libdir}/libnilfs.so.*.*.*
+%ghost %{_libdir}/libnilfs.so.3
+%{_libdir}/libnilfsgc.so.*.*.*
+%ghost %{_libdir}/libnilfsgc.so.3
 %{_mandir}/man1/lscp.1*
 %{_mandir}/man1/lssu.1*
 %{_mandir}/man5/nilfs_cleanerd.conf.5*
@@ -122,16 +125,15 @@ rm -rf $RPM_BUILD_ROOT
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libnilfs.so
-%attr(755,root,root) %{_libdir}/libnilfscleaner.so
-%attr(755,root,root) %{_libdir}/libnilfsgc.so
+%{_libdir}/libnilfs.so
+%{_libdir}/libnilfsgc.so
 %{_libdir}/libnilfs.la
-%{_libdir}/libnilfscleaner.la
 %{_libdir}/libnilfsgc.la
 %{_includedir}/nilfs*.h
+%{_pkgconfigdir}/nilfs.pc
+%{_pkgconfigdir}/nilfsgc.pc
 
 %files static
 %defattr(644,root,root,755)
 %{_libdir}/libnilfs.a
-%{_libdir}/libnilfscleaner.a
 %{_libdir}/libnilfsgc.a
