@@ -1,3 +1,7 @@
+#
+# Conditional build:
+%bcond_without	static_libs	# static libraries
+
 Summary:	Tools for the NILFS filesystem
 Summary(pl.UTF-8):	Narzędzia do systemu plików NILFS
 Name:		nilfs-utils
@@ -37,8 +41,8 @@ Ten pakiet dostarcza narzędzia do systemu plików NILFS.
 Summary:	Header files for NILFS library
 Summary(pl.UTF-8):	Pliki nagłówkowe biblioteki NILFS
 Group:		Development/Libraries
-Requires:	%{name} = %{version}-%{release}
-Requires:	libuuid-devel
+Requires:	%{name}%{?_isa} = %{version}-%{release}
+Requires:	libuuid-devel%{?_isa}
 
 %description devel
 Header files for NILFS library.
@@ -50,7 +54,7 @@ Pliki nagłówkowe biblioteki NILFS.
 Summary:	Static NILFS library
 Summary(pl.UTF-8):	Statyczna biblioteka NILFS
 Group:		Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
 
 %description static
 Static NILFS library.
@@ -63,12 +67,13 @@ Statyczna biblioteka NILFS.
 
 %build
 %{__libtoolize}
-%{__aclocal}
+%{__aclocal} -I m4
 %{__autoconf}
 %{__autoheader}
 %{__automake}
+# selinux is disabled when libmount is used
 %configure \
-	--enable-static \
+	%{?with_static_libs:--enable-static} \
 	--with-blkid \
 	--with-libmount \
 	--without-selinux
@@ -79,6 +84,9 @@ rm -rf $RPM_BUILD_ROOT
 
 %{__make} install \
 	DESTDIR=$RPM_BUILD_ROOT
+
+# obsoleted by pkg-config
+%{__rm} $RPM_BUILD_ROOT%{_libdir}/libnilfs*.la
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -127,13 +135,13 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %{_libdir}/libnilfs.so
 %{_libdir}/libnilfsgc.so
-%{_libdir}/libnilfs.la
-%{_libdir}/libnilfsgc.la
 %{_includedir}/nilfs*.h
 %{_pkgconfigdir}/nilfs.pc
 %{_pkgconfigdir}/nilfsgc.pc
 
+%if %{with static_libs}
 %files static
 %defattr(644,root,root,755)
 %{_libdir}/libnilfs.a
 %{_libdir}/libnilfsgc.a
+%endif
